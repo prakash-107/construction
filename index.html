@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildTrack • Construction Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .modal { animation: modalPop 0.2s ease; }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .fab { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2); }
+        .house-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .house-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-link { position: relative; }
+        .nav-link.active:after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: #f97316; }
+        .offline-badge { animation: pulse 2s infinite; }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100">
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- LOGIN / REGISTER SCREEN -->
+        <div id="auth-screen" class="flex-1 flex items-center justify-center p-6 bg-zinc-950">
+            <div class="max-w-md w-full bg-zinc-900 rounded-3xl shadow-2xl p-8">
+                <div class="flex items-center justify-center mb-8">
+                    <i class="fa-solid fa-building text-5xl text-orange-500"></i>
+                    <span class="ml-3 text-4xl font-bold tracking-tighter">BuildTrack</span>
+                </div>
+                <h2 id="auth-title" class="text-3xl font-semibold text-center mb-8">Welcome back</h2>
+
+                <!-- TABS -->
+                <div class="flex border-b border-zinc-700 mb-8">
+                    <button onclick="switchAuthTab(0)" id="tab-login" 
+                            class="flex-1 py-3 text-sm font-medium border-b-2 border-orange-500 text-orange-500">Login</button>
+                    <button onclick="switchAuthTab(1)" id="tab-register"
+                            class="flex-1 py-3 text-sm font-medium text-zinc-400">Register</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="login-form">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">EMAIL</label>
+                            <input id="login-email" type="email" value="admin@buildtrack.in" placeholder="Enter your email address" title="Enter your email address"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">PASSWORD</label>
+                            <input id="login-password" type="password" value="demo123" placeholder="Enter your password" title="Enter your password"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" checked class="w-4 h-4 accent-orange-500">
+                                <span>Remember me</span>
+                            </label>
+                            <button onclick="forgotPassword()" class="text-orange-500 hover:underline">Forgot password?</button>
+                        </div>
+                        <button onclick="performLogin()" 
+                                class="w-full bg-orange-500 hover:bg-orange-600 py-5 rounded-3xl font-semibold text-xl transition">
+                            Login
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="register-form" class="hidden">
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1">NAME</label>
+                                <input id="reg-name" type="text" value="Jaya Kumar" placeholder="Enter your full name" title="Enter your full name"
+                                       class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-400 mb-1">PHONE</label>
+                                <input id="reg-phone" type="tel" value="+91 98765 43210" placeholder="Enter your phone number" title="Enter your phone number"
+                                       class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">EMAIL</label>
+                            <input id="reg-email" type="email" value="supervisor@buildtrack.in" title="Enter your email address"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">PASSWORD</label>
+                            <input id="reg-password" type="password" value="demo123" title="Enter your password"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1">ROLE</label>
+                            <select id="reg-role" title="Select your role" class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-5 py-4 text-lg">
+                                <option value="Supervisor">Supervisor</option>
+                                <option value="Accountant">Accountant</option>
+                                <option value="Admin">Admin (demo only)</option>
+                            </select>
+                        </div>
+                        <button onclick="performRegister()" 
+                                class="w-full bg-emerald-500 hover:bg-emerald-600 py-5 rounded-3xl font-semibold text-xl transition">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8 text-xs text-zinc-500">
+                    Demo credentials: admin@buildtrack.in / demo123
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN APP (hidden initially) -->
+        <div id="main-app" class="hidden flex-1 flex flex-col">
+
+            <!-- TOP NAV -->
+            <nav class="bg-zinc-900 border-b border-zinc-800 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-building text-3xl text-orange-500"></i>
+                    <div>
+                        <span class="font-bold text-2xl tracking-tighter">BuildTrack</span>
+                        <span id="current-house-name" class="ml-4 text-sm text-zinc-400 hidden"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-8">
+                    <!-- Role badge -->
+                    <div onclick="switchRoleDemo()" id="role-badge"
+                         class="px-5 py-1.5 bg-orange-500/10 text-orange-400 text-xs font-medium rounded-3xl cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span id="current-role">ADMIN</span>
+                    </div>
+
+                    <!-- Offline indicator -->
+                    <div id="offline-indicator" onclick="toggleOfflineMode()" 
+                         class="hidden items-center gap-2 px-4 py-1 bg-amber-500/10 text-amber-400 text-xs rounded-3xl cursor-pointer">
+                        <i class="fa-solid fa-wifi-slash offline-badge"></i>
+                        <span>OFFLINE • Syncing</span>
+                    </div>
+
+                    <button onclick="logout()" 
+                            class="flex items-center gap-2 text-sm hover:text-orange-400 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- SIDEBAR + CONTENT -->
+            <div class="flex flex-1 overflow-hidden">
+                <!-- SIDEBAR -->
+                <div class="w-72 bg-zinc-900 border-r border-zinc-800 p-6 hidden lg:flex flex-col">
+                    <div onclick="navigate('dashboard')" class="nav-link active flex items-center gap-3 px-5 py-4 rounded-3xl hover:bg-zinc-800 cursor-pointer mb-1">
+                        <i class="fa-solid fa-house w-5"></i>
+                        <span class="font-medium">Dashboard</span>
+                    </div>
+                    <div onclick="navigate('houses')" class="nav-link flex items-center gap-3 px-5 py-4 rounded-3xl hover:bg-zinc-800 cursor-pointer mb-1">
+                        <i class="fa-solid fa-list w-5"></i>
+                        <span class="font-medium">All Houses</span>
+                    </div>
+                    <div onclick="navigate('reports')" class="nav-link flex items-center gap-3 px-5 py-4 rounded-3xl hover:bg-zinc-800 cursor-pointer mb-1">
+                        <i class="fa-solid fa-chart-bar w-5"></i>
+                        <span class="font-medium">Reports</span>
+                    </div>
+                    
+                    <div id="admin-nav" onclick="navigate('admin')" 
+                         class="nav-link flex items-center gap-3 px-5 py-4 rounded-3xl hover:bg-zinc-800 cursor-pointer mt-auto">
+                        <i class="fa-solid fa-shield-halved w-5"></i>
+                        <span class="font-medium">Admin Panel</span>
+                    </div>
+
+                    <div class="mt-auto pt-8 border-t border-zinc-800">
+                        <div class="text-xs text-zinc-500 px-5">CURRENT HOUSE</div>
+                        <div id="sidebar-house" onclick="showHouseList()" 
+                             class="mt-3 px-5 py-4 bg-zinc-800 rounded-3xl cursor-pointer hover:bg-zinc-700 flex items-center justify-between">
+                            <div>
+                                <div id="sidebar-house-name" class="font-semibold">No house selected</div>
+                                <div id="sidebar-house-address" class="text-xs text-zinc-400">—</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-zinc-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT AREA -->
+                <div class="flex-1 overflow-auto bg-zinc-950 p-6" id="content-area">
+
+                    <!-- DASHBOARD -->
+                    <div id="screen-dashboard">
+                        <h1 class="text-4xl font-bold mb-8">Good morning, Jaya 👋</h1>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Stats -->
+                            <div class="bg-zinc-900 rounded-3xl p-8">
+                                <div class="text-sm text-zinc-400">Active Houses</div>
+                                <div id="stat-houses" class="text-6xl font-bold mt-2">3</div>
+                                <div class="text-emerald-400 text-sm mt-6 flex items-center gap-2">
+                                    <i class="fa-solid fa-arrow-trend-up"></i> +1 this month
+                                </div>
+                            </div>
+                            <div class="bg-zinc-900 rounded-3xl p-8">
+                                <div class="text-sm text-zinc-400">Total Spend</div>
+                                <div id="stat-spend" class="text-6xl font-bold mt-2">₹8,47,920</div>
+                            </div>
+                            <div class="bg-zinc-900 rounded-3xl p-8">
+                                <div class="text-sm text-zinc-400">Workers Present Today</div>
+                                <div id="stat-workers" class="text-6xl font-bold mt-2">18</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-12">
+                            <div class="flex justify-between items-end mb-6">
+                                <h2 class="text-2xl font-semibold">Recent Houses</h2>
+                                <button onclick="navigate('houses')" 
+                                        class="text-orange-400 text-sm flex items-center gap-2 hover:underline">
+                                    View all <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            <div id="recent-houses" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                        </div>
+                    </div>
+
+                    <!-- HOUSES LIST -->
+                    <div id="screen-houses" class="hidden">
+                        <div class="flex items-center justify-between mb-8">
+                            <h1 class="text-3xl font-bold">Construction Projects</h1>
+                            <button onclick="showAddHouseModal()" 
+                                    class="bg-orange-500 hover:bg-orange-600 px-8 py-4 rounded-3xl flex items-center gap-3 text-lg font-medium">
+                                <i class="fa-solid fa-plus"></i> New House
+                            </button>
+                        </div>
+                        <div id="houses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                    </div>
+
+                    <!-- HOUSE DETAIL -->
+                    <div id="screen-house-detail" class="hidden">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <button onclick="backToHouses()" class="flex items-center gap-2 text-zinc-400 hover:text-white">
+                                    <i class="fa-solid fa-arrow-left"></i> Back
+                                </button>
+                                <h1 id="detail-house-name" class="text-4xl font-bold mt-2"></h1>
+                                <p id="detail-house-address" class="text-zinc-400"></p>
+                            </div>
+                            
+                            <div class="flex gap-3">
+                                <button onclick="editHouse()" 
+                                        class="px-6 py-3 border border-zinc-700 rounded-3xl flex items-center gap-2 hover:bg-zinc-900">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </button>
+                                <button onclick="confirmDeleteHouse()" 
+                                        class="px-6 py-3 bg-red-500/10 text-red-400 rounded-3xl flex items-center gap-2 hover:bg-red-500/20">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TABS -->
+                        <div class="flex border-b border-zinc-700 mb-8 overflow-x-auto">
+                            <button onclick="switchHouseTab(0)" id="tab-0" 
+                                    class="tab-button px-8 py-4 border-b-2 border-orange-500 text-orange-500 font-medium">Products</button>
+                            <button onclick="switchHouseTab(1)" id="tab-1" 
+                                    class="tab-button px-8 py-4 text-zinc-400 font-medium">Workers</button>
+                            <button onclick="switchHouseTab(2)" id="tab-2" 
+                                    class="tab-button px-8 py-4 text-zinc-400 font-medium">Attendance</button>
+                            <button onclick="switchHouseTab(3)" id="tab-3" 
+                                    class="tab-button px-8 py-4 text-zinc-400 font-medium">Payroll</button>
+                            <button onclick="switchHouseTab(4)" id="tab-4" 
+                                    class="tab-button px-8 py-4 text-zinc-400 font-medium">Spend Report</button>
+                        </div>
+
+                        <!-- PRODUCTS TAB -->
+                        <div id="house-tab-0">
+                            <div class="flex justify-between mb-6">
+                                <div class="text-2xl font-medium">Construction Materials • 
+                                    <span id="product-total-spend" class="text-emerald-400">₹0</span>
+                                </div>
+                                <button type="button" title="Add new product" onclick="showAddProductModal()" 
+                                        class="fab fixed bottom-8 right-8 lg:static lg:bottom-auto lg:right-auto bg-orange-500 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-2xl text-3xl z-50">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                            <div id="products-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                        </div>
+
+                        <!-- WORKERS TAB -->
+                        <div id="house-tab-1" class="hidden">
+                            <div class="flex justify-between mb-6">
+                                <div class="text-2xl font-medium">Team Members</div>
+                                <button type="button" title="Add new worker" onclick="showAddWorkerModal()" 
+                                        class="fab fixed bottom-8 right-8 lg:static lg:bottom-auto lg:right-auto bg-orange-500 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-2xl text-3xl z-50">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                            <div id="workers-list" class="space-y-4"></div>
+                        </div>
+
+                        <!-- ATTENDANCE TAB -->
+                        <div id="house-tab-2" class="hidden">
+                            <div class="flex gap-4 mb-6">
+                                <input id="attendance-date" type="date" title="Select attendance date" onchange="loadAttendance()" 
+                                       class="bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-3">
+                                <button onclick="markAllPresent()" 
+                                        class="bg-emerald-500 px-6 rounded-2xl text-sm font-medium">Mark All Present</button>
+                            </div>
+                            <div id="attendance-list" class="space-y-4"></div>
+                        </div>
+
+                        <!-- PAYROLL TAB -->
+                        <div id="house-tab-3" class="hidden">
+                            <div class="bg-zinc-900 rounded-3xl p-8">
+                                <div class="flex justify-between text-3xl font-bold">
+                                    <div>Total Due: <span id="payroll-due" class="text-red-400">₹0</span></div>
+                                    <div>Total Paid: <span id="payroll-paid" class="text-emerald-400">₹0</span></div>
+                                </div>
+                            </div>
+                            <div id="payroll-list" class="mt-8 space-y-6"></div>
+                        </div>
+
+                        <!-- SPEND REPORT TAB -->
+                        <div id="house-tab-4" class="hidden">
+                            <div class="flex justify-between mb-6">
+                                <h2 class="text-2xl">Total Spend Breakdown</h2>
+                                <button onclick="exportHouseReport()" 
+                                        class="bg-zinc-800 hover:bg-zinc-700 px-8 py-3 rounded-3xl flex items-center gap-3">
+                                    <i class="fa-solid fa-file-export"></i> Export CSV
+                                </button>
+                            </div>
+                            <table id="spend-table" class="w-full text-left">
+                                <thead class="text-xs text-zinc-400 border-b">
+                                    <tr><th class="py-4">Material</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Supplier</th></tr>
+                                </thead>
+                                <tbody id="spend-tbody" class="text-lg"></tbody>
+                            </table>
+                            <div class="mt-8 text-right text-3xl font-bold">
+                                House Total: <span id="house-grand-total" class="text-emerald-400"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GLOBAL REPORTS -->
+                    <div id="screen-reports" class="hidden">
+                        <h1 class="text-3xl font-bold mb-8">All Projects Report</h1>
+                        <button onclick="exportGlobalReport()" 
+                                class="mb-8 bg-zinc-800 hover:bg-zinc-700 px-8 py-3 rounded-3xl flex items-center gap-3">
+                            <i class="fa-solid fa-file-export"></i> Export All Data (CSV)
+                        </button>
+                        <div id="global-report-content"></div>
+                    </div>
+
+                    <!-- ADMIN PANEL -->
+                    <div id="screen-admin" class="hidden">
+                        <h1 class="text-3xl font-bold mb-8 flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved"></i> Admin Panel
+                        </h1>
+                        <div class="bg-zinc-900 rounded-3xl p-8">
+                            <h3 class="text-xl mb-6">Users &amp; Roles</h3>
+                            <div id="admin-users-list" class="space-y-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLOATING ADD BUTTONS (only in house detail) -->
+            <div id="house-fab-container" class="hidden fixed bottom-8 right-8 lg:right-12 flex flex-col gap-4 z-50">
+                <button type="button" title="Add new product" onclick="showAddProductModal()" 
+                        class="fab bg-orange-500 w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-2xl">
+                    <i class="fa-solid fa-box"></i>
+                </button>
+                <button type="button" title="Add new worker" onclick="showAddWorkerModal()" 
+                        class="fab bg-emerald-500 w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-2xl">
+                    <i class="fa-solid fa-users"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Generic Confirmation Modal -->
+    <div id="confirm-modal" onclick="if(event.target===this) hideConfirmModal()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="modal bg-zinc-900 w-full max-w-md mx-6 rounded-3xl p-8">
+            <h3 id="confirm-title" class="text-2xl font-semibold mb-4"></h3>
+            <div id="confirm-body" class="text-zinc-300 leading-relaxed mb-8"></div>
+            
+            <div class="flex gap-3">
+                <button onclick="hideConfirmModal()" 
+                        class="flex-1 py-5 bg-zinc-800 rounded-3xl font-medium">Cancel</button>
+                <button onclick="executeDeleteAction()" id="confirm-delete-btn"
+                        class="flex-1 py-5 bg-red-500 rounded-3xl font-medium">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add House Modal -->
+    <div id="add-house-modal" onclick="if(event.target===this) hideAddHouseModal()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 w-full max-w-lg mx-6 rounded-3xl p-8">
+            <h3 class="text-2xl font-semibold mb-6">New Construction Project</h3>
+            <div class="space-y-6">
+                <input id="new-house-name" placeholder="House name (e.g. Villa 12)" title="Enter house name"
+                       class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                <input id="new-house-address" placeholder="Full address" title="Enter full address"
+                       class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                <input id="new-house-start" type="date" placeholder="Start date" title="Select start date" class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+            </div>
+            <div class="flex gap-3 mt-10">
+                <button onclick="hideAddHouseModal()" class="flex-1 py-5 bg-zinc-800 rounded-3xl">Cancel</button>
+                <button onclick="createHouse()" class="flex-1 py-5 bg-orange-500 rounded-3xl">Create House</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" onclick="if(event.target===this) hideAddProductModal()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 w-full max-w-lg mx-6 rounded-3xl p-8">
+            <h3 class="text-2xl font-semibold mb-6">Add Construction Product</h3>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="col-span-2">
+                    <input id="prod-name" placeholder="Material name (Bricks, Cement...)" title="Enter material name"
+                           class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                </div>
+                <div>
+                    <input id="prod-qty" type="number" placeholder="Quantity" value="1000" title="Enter quantity"
+                           class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                </div>
+                <div>
+                    <input id="prod-unit-price" type="number" placeholder="Unit price ₹" value="8"
+                           class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg" onkeyup="updateProductPreview()">
+                </div>
+                <div>
+                    <label for="prod-unit" class="block text-xs mb-2">Unit</label>
+                    <select id="prod-unit" class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                        <option value="bags">bags</option><option value="units">units</option><option value="kg">kg</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <input id="prod-supplier" placeholder="Supplier name" value="Tamil Nadu Bricks Ltd"
+                           class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs mb-2">Receipt Photo (mobile camera works)</label>
+                    <input id="prod-photo" type="file" accept="image/*" title="Upload receipt photo"
+                           class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                </div>
+            </div>
+            <div class="mt-4 text-right text-xl font-medium" id="prod-preview-total">Line total: ₹0</div>
+            
+            <div class="flex gap-3 mt-10">
+                <button onclick="hideAddProductModal()" class="flex-1 py-5 bg-zinc-800 rounded-3xl">Cancel</button>
+                <button onclick="saveProduct()" class="flex-1 py-5 bg-orange-500 rounded-3xl">Add to House</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Worker Modal -->
+    <div id="add-worker-modal" onclick="if(event.target===this) hideAddWorkerModal()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[9999]">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-zinc-900 w-full max-w-lg mx-6 rounded-3xl p-8">
+            <h3 class="text-2xl font-semibold mb-6">Add Worker</h3>
+            <div class="space-y-6">
+                <input id="worker-name" placeholder="Worker name" title="Enter worker name" class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                <div class="grid grid-cols-2 gap-6">
+                    <input id="worker-role" placeholder="Role (Mason, Labourer)" title="Enter worker role" class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                    <input id="worker-phone" placeholder="Phone" title="Enter worker phone" class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+                </div>
+                <input id="worker-daily-rate" type="number" placeholder="Daily rate ₹" value="850" title="Enter daily rate"
+                       class="w-full bg-zinc-800 border-0 rounded-3xl px-6 py-5 text-lg">
+            </div>
+            <div class="flex gap-3 mt-10">
+                <button onclick="hideAddWorkerModal()" class="flex-1 py-5 bg-zinc-800 rounded-3xl">Cancel</button>
+                <button onclick="saveWorker()" class="flex-1 py-5 bg-emerald-500 rounded-3xl">Add Worker</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-8 py-4 rounded-3xl shadow-2xl flex items-center gap-3">
+        <i class="fa-solid fa-check"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // Tailwind script init
+        function initTailwind() {
+            // Already loaded via CDN
+        }
+
+        // ====================== DATA MODEL ======================
+        let currentUser = null;
+        let houses = [];
+        let currentHouseId = null;
+        let currentTab = 0;
+        let isOffline = false;
+        let deletePending = { type: null, id: null };
+
+        // Mock seed data
+        function seedData() {
+            if (localStorage.getItem('buildtrack_houses')) {
+                houses = JSON.parse(localStorage.getItem('buildtrack_houses'));
+                return;
+            }
+            
+            houses = [
+                {
+                    id: 1,
+                    name: "Villa Green Park - Phase 1",
+                    address: "No. 45, ECR Road, Chennai",
+                    start_date: "2025-02-10",
+                    products: [
+                        { id: 101, name: "Red Clay Bricks", unit: "units", qty: 4500, unit_price: 12, supplier: "Tamil Bricks", receipt_url: null },
+                        { id: 102, name: "OPC Cement 53", unit: "bags", qty: 320, unit_price: 420, supplier: "UltraTech", receipt_url: null }
+                    ],
+                    workers: [
+                        { id: 201, name: "Ramesh Kumar", role: "Mason", phone: "9876543210", daily_rate: 950 },
+                        { id: 202, name: "Suresh Babu", role: "Labourer", phone: "9123456789", daily_rate: 650 }
+                    ],
+                    attendance: {},
+                    payments: {}
+                },
+                {
+                    id: 2,
+                    name: "Apartment Block B-12",
+                    address: "Gandhi Nagar, Coimbatore",
+                    start_date: "2025-01-15",
+                    products: [],
+                    workers: [],
+                    attendance: {},
+                    payments: {}
+                }
+            ];
+            saveToLocal();
+        }
+
+        function saveToLocal() {
+            localStorage.setItem('buildtrack_houses', JSON.stringify(houses));
+        }
+
+        // ====================== AUTH ======================
+        function switchAuthTab(n) {
+            document.getElementById('login-form').classList.toggle('hidden', n === 1);
+            document.getElementById('register-form').classList.toggle('hidden', n === 0);
+            document.getElementById('tab-login').classList.toggle('border-b-2', n === 0);
+            document.getElementById('tab-login').classList.toggle('border-orange-500', n === 0);
+            document.getElementById('tab-register').classList.toggle('border-b-2', n === 1);
+            document.getElementById('tab-register').classList.toggle('border-orange-500', n === 1);
+        }
+
+        function performLogin() {
+            const email = document.getElementById('login-email').value;
+            currentUser = {
+                name: "Jaya Kumar",
+                email: email,
+                role: email.includes('admin') ? "Admin" : "Supervisor"
+            };
+            document.getElementById('current-role').textContent = currentUser.role.toUpperCase();
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            seedData();
+            renderAll();
+            showToast("Welcome back, " + currentUser.name + "!");
+        }
+
+        function performRegister() {
+            const name = document.getElementById('reg-name').value;
+            currentUser = {
+                name: name,
+                email: document.getElementById('reg-email').value,
+                role: document.getElementById('reg-role').value
+            };
+            document.getElementById('current-role').textContent = currentUser.role.toUpperCase();
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            seedData();
+            renderAll();
+            showToast("Account created! Welcome " + name);
+        }
+
+        function forgotPassword() {
+            showToast("Password reset link sent (demo)");
+        }
+
+        function logout() {
+            if (confirm("Logout?")) {
+                location.reload();
+            }
+        }
+
+        function switchRoleDemo() {
+            const roles = ["Supervisor", "Accountant", "Admin"];
+            let idx = roles.indexOf(currentUser.role) + 1;
+            if (idx > 2) idx = 0;
+            currentUser.role = roles[idx];
+            document.getElementById('current-role').textContent = currentUser.role.toUpperCase();
+            renderAdminPanel();
+            showToast("Role switched to " + currentUser.role);
+        }
+
+        // ====================== NAVIGATION ======================
+        function navigate(screen) {
+            document.querySelectorAll('#content-area > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById('screen-' + screen).classList.remove('hidden');
+            
+            if (screen === 'houses') renderHouses();
+            if (screen === 'dashboard') renderDashboard();
+            if (screen === 'reports') renderGlobalReport();
+            if (screen === 'admin' && currentUser.role === "Admin") renderAdminPanel();
+        }
+
+        function backToHouses() {
+            currentHouseId = null;
+            document.getElementById('house-fab-container').classList.add('hidden');
+            document.getElementById('screen-house-detail').classList.add('hidden');
+            navigate('houses');
+        }
+
+        function showHouseDetail(houseId) {
+            currentHouseId = houseId;
+            const house = houses.find(h => h.id === houseId);
+            document.getElementById('detail-house-name').textContent = house.name;
+            document.getElementById('detail-house-address').textContent = house.address;
+            document.getElementById('sidebar-house-name').textContent = house.name;
+            document.getElementById('sidebar-house-address').textContent = house.address.substring(0, 28) + "...";
+            document.getElementById('current-house-name').textContent = house.name;
+            document.getElementById('current-house-name').classList.remove('hidden');
+            
+            document.getElementById('screen-house-detail').classList.remove('hidden');
+            document.getElementById('screen-houses').classList.add('hidden');
+            document.getElementById('house-fab-container').classList.remove('hidden');
+            
+            switchHouseTab(0); // default to Products
+        }
+
+        function switchHouseTab(n) {
+            currentTab = n;
+            document.querySelectorAll('.tab-button').forEach((b,i) => {
+                b.classList.toggle('border-b-2', i===n);
+                b.classList.toggle('border-orange-500', i===n);
+                b.classList.toggle('text-orange-500', i===n);
+            });
+            document.querySelectorAll('#house-tab-0,#house-tab-1,#house-tab-2,#house-tab-3,#house-tab-4').forEach((tab,i) => {
+                tab.classList.toggle('hidden', i !== n);
+            });
+            
+            if (n === 0) renderProducts();
+            if (n === 1) renderWorkers();
+            if (n === 2) loadAttendance();
+            if (n === 3) renderPayroll();
+            if (n === 4) renderSpendReport();
+        }
+
+        // ====================== HOUSE CRUD ======================
+        function renderHouses() {
+            const container = document.getElementById('houses-grid');
+            container.innerHTML = '';
+            houses.forEach(house => {
+                const totalSpend = house.products.reduce((sum, p) => sum + (p.qty * p.unit_price), 0);
+                const card = document.createElement('div');
+                card.className = "house-card bg-zinc-900 rounded-3xl p-8 cursor-pointer";
+                card.innerHTML = `
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="font-semibold text-2xl">${house.name}</div>
+                            <div class="text-xs text-zinc-400 mt-1">${house.address}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-emerald-400 text-3xl font-bold">₹${totalSpend.toLocaleString('en-IN')}</div>
+                            <div class="text-xs text-zinc-400">spent</div>
+                        </div>
+                    </div>
+                    <div class="mt-12 text-xs uppercase tracking-widest text-zinc-400">${house.products.length} materials • ${house.workers.length} workers</div>
+                `;
+                card.onclick = () => showHouseDetail(house.id);
+                container.appendChild(card);
+            });
+        }
+
+        function showAddHouseModal() {
+            document.getElementById('add-house-modal').classList.remove('hidden');
+        }
+
+        function hideAddHouseModal() {
+            document.getElementById('add-house-modal').classList.add('hidden');
+        }
+
+        function createHouse() {
+            const newHouse = {
+                id: Date.now(),
+                name: document.getElementById('new-house-name').value || "Untitled House",
+                address: document.getElementById('new-house-address').value || "Chennai, TN",
+                start_date: document.getElementById('new-house-start').value || "2025-03-01",
+                products: [],
+                workers: [],
+                attendance: {},
+                payments: {}
+            };
+            houses.push(newHouse);
+            saveToLocal();
+            hideAddHouseModal();
+            renderHouses();
+            showToast("House created successfully");
+        }
+
+        function confirmDeleteHouse() {
+            const house = houses.find(h => h.id === currentHouseId);
+            deletePending = { type: 'house', id: currentHouseId };
+            document.getElementById('confirm-title').innerHTML = "Delete House";
+            document.getElementById('confirm-body').innerHTML = `
+                <strong>${house.name}</strong><br>
+                <span class="text-red-400 text-sm">This will permanently delete all products, workers, attendance and payments.</span>
+                <div class="mt-4 text-xs text-zinc-400">Type <span class="font-mono bg-zinc-800 px-2 py-1 rounded">${house.name}</span> to confirm</div>
+            `;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function editHouse() {
+            showToast("Edit form would open here in full app");
+        }
+
+        // ====================== PRODUCTS ======================
+        function renderProducts() {
+            const house = houses.find(h => h.id === currentHouseId);
+            const container = document.getElementById('products-list');
+            container.innerHTML = '';
+            let total = 0;
+            
+            house.products.forEach(prod => {
+                const spend = prod.qty * prod.unit_price;
+                total += spend;
+                const card = document.createElement('div');
+                card.className = "bg-zinc-900 rounded-3xl p-6 flex gap-6 items-center";
+                card.innerHTML = `
+                    <div class="flex-1">
+                        <div class="font-medium">${prod.name}</div>
+                        <div class="text-sm text-zinc-400">${prod.qty} ${prod.unit} × ₹${prod.unit_price}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-emerald-400 font-semibold">₹${spend.toLocaleString('en-IN')}</div>
+                        <div onclick="deleteProduct(${prod.id});event.stopImmediatePropagation()" 
+                             class="text-red-400 text-xs mt-3 cursor-pointer hover:underline">DELETE</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            document.getElementById('product-total-spend').textContent = `₹${total.toLocaleString('en-IN')}`;
+        }
+
+        function showAddProductModal() {
+            document.getElementById('add-product-modal').classList.remove('hidden');
+            updateProductPreview();
+        }
+
+        function hideAddProductModal() {
+            document.getElementById('add-product-modal').classList.add('hidden');
+        }
+
+        function updateProductPreview() {
+            const qty = parseFloat(document.getElementById('prod-qty').value) || 0;
+            const price = parseFloat(document.getElementById('prod-unit-price').value) || 0;
+            document.getElementById('prod-preview-total').textContent = `Line total: ₹${(qty*price).toLocaleString('en-IN')}`;
+        }
+
+        function saveProduct() {
+            const house = houses.find(h => h.id === currentHouseId);
+            const newProd = {
+                id: Date.now(),
+                name: document.getElementById('prod-name').value || "Unnamed Material",
+                unit: document.getElementById('prod-unit').value,
+                qty: parseFloat(document.getElementById('prod-qty').value) || 0,
+                unit_price: parseFloat(document.getElementById('prod-unit-price').value) || 0,
+                supplier: document.getElementById('prod-supplier').value,
+                receipt_url: null // file handling would go here
+            };
+            house.products.push(newProd);
+            saveToLocal();
+            hideAddProductModal();
+            renderProducts();
+            showToast("Product added");
+        }
+
+        function deleteProduct(prodId) {
+            deletePending = { type: 'product', id: prodId };
+            const house = houses.find(h => h.id === currentHouseId);
+            const prod = house.products.find(p => p.id === prodId);
+            document.getElementById('confirm-title').innerHTML = "Delete Product";
+            document.getElementById('confirm-body').innerHTML = `
+                <strong>${prod.name}</strong> — ${prod.qty} ${prod.unit} @ ₹${prod.unit_price}<br>
+                <span class="text-red-400">This action cannot be undone.</span>
+            `;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        // ====================== WORKERS ======================
+        function renderWorkers() {
+            const house = houses.find(h => h.id === currentHouseId);
+            const container = document.getElementById('workers-list');
+            container.innerHTML = '';
+            house.workers.forEach(w => {
+                const div = document.createElement('div');
+                div.className = "bg-zinc-900 rounded-3xl p-6 flex justify-between items-center";
+                div.innerHTML = `
+                    <div>
+                        <div class="font-semibold">${w.name}</div>
+                        <div class="text-sm text-zinc-400">${w.role} • ${w.phone}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-lg font-medium">₹${w.daily_rate}/day</div>
+                        <button onclick="deleteWorker(${w.id});event.stopImmediatePropagation()" 
+                                class="text-red-400 text-xs mt-2">DELETE</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showAddWorkerModal() {
+            document.getElementById('add-worker-modal').classList.remove('hidden');
+        }
+
+        function hideAddWorkerModal() {
+            document.getElementById('add-worker-modal').classList.add('hidden');
+        }
+
+        function saveWorker() {
+            const house = houses.find(h => h.id === currentHouseId);
+            const newWorker = {
+                id: Date.now(),
+                name: document.getElementById('worker-name').value || "New Worker",
+                role: document.getElementById('worker-role').value,
+                phone: document.getElementById('worker-phone').value,
+                daily_rate: parseFloat(document.getElementById('worker-daily-rate').value) || 800
+            };
+            house.workers.push(newWorker);
+            saveToLocal();
+            hideAddWorkerModal();
+            renderWorkers();
+            showToast("Worker added");
+        }
+
+        function deleteWorker(workerId) {
+            deletePending = { type: 'worker', id: workerId };
+            const house = houses.find(h => h.id === currentHouseId);
+            const w = house.workers.find(x => x.id === workerId);
+            document.getElementById('confirm-title').innerHTML = "Delete Worker";
+            document.getElementById('confirm-body').innerHTML = `
+                <strong>${w.name}</strong> (${w.role})<br>
+                <span class="text-amber-400 text-sm">All attendance and payroll records will be lost.</span>
+            `;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        // ====================== ATTENDANCE & PAYROLL ======================
+        function loadAttendance() {
+            const date = document.getElementById('attendance-date').value || "2025-03-21";
+            const house = houses.find(h => h.id === currentHouseId);
+            const container = document.getElementById('attendance-list');
+            container.innerHTML = '';
+            
+            house.workers.forEach(worker => {
+                const status = house.attendance[date] && house.attendance[date][worker.id] ? house.attendance[date][worker.id] : "absent";
+                const row = document.createElement('div');
+                row.className = "bg-zinc-900 rounded-3xl p-6 flex items-center justify-between";
+                row.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="font-medium">${worker.name}</div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" ${status==='present'?'checked':''} onchange="toggleAttendance(${worker.id}, '${date}', this.checked)" 
+                                   class="sr-only peer">
+                            <div class="w-11 h-6 bg-zinc-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-orange-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                        <div class="text-sm text-zinc-400">${status==='present' ? 'Present' : 'Absent'}</div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function toggleAttendance(workerId, date, isPresent) {
+            const house = houses.find(h => h.id === currentHouseId);
+            if (!house.attendance[date]) house.attendance[date] = {};
+            house.attendance[date][workerId] = isPresent ? "present" : "absent";
+            saveToLocal();
+            showToast(isPresent ? "Marked present" : "Marked absent");
+        }
+
+        function markAllPresent() {
+            const date = document.getElementById('attendance-date').value || "2025-03-21";
+            const house = houses.find(h => h.id === currentHouseId);
+            if (!house.attendance[date]) house.attendance[date] = {};
+            house.workers.forEach(w => house.attendance[date][w.id] = "present");
+            saveToLocal();
+            loadAttendance();
+        }
+
+        function renderPayroll() {
+            const house = houses.find(h => h.id === currentHouseId);
+            let due = 0;
+            const container = document.getElementById('payroll-list');
+            container.innerHTML = '';
+            
+            house.workers.forEach(worker => {
+                // simple demo: assume 22 working days
+                const salaryDue = worker.daily_rate * 22;
+                due += salaryDue;
+                
+                const div = document.createElement('div');
+                div.className = "bg-zinc-900 rounded-3xl p-8";
+                div.innerHTML = `
+                    <div class="flex justify-between">
+                        <div>
+                            <div class="font-semibold">${worker.name}</div>
+                            <div class="text-xs text-zinc-400">${worker.role}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-medium">₹${salaryDue}</div>
+                            <div class="text-emerald-400 text-xs">due this month</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('payroll-due').textContent = `₹${due.toLocaleString('en-IN')}`;
+            document.getElementById('payroll-paid').textContent = `₹${Math.floor(due*0.65).toLocaleString('en-IN')}`;
+        }
+
+        // ====================== REPORTS ======================
+        function renderSpendReport() {
+            const house = houses.find(h => h.id === currentHouseId);
+            const tbody = document.getElementById('spend-tbody');
+            tbody.innerHTML = '';
+            let grand = 0;
+            
+            house.products.forEach(p => {
+                const total = p.qty * p.unit_price;
+                grand += total;
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-zinc-800 last:border-none";
+                tr.innerHTML = `
+                    <td class="py-6">${p.name}</td>
+                    <td class="py-6">${p.qty} ${p.unit}</td>
+                    <td class="py-6">₹${p.unit_price}</td>
+                    <td class="py-6 font-medium text-emerald-400">₹${total}</td>
+                    <td class="py-6 text-zinc-400">${p.supplier}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('house-grand-total').textContent = `₹${grand.toLocaleString('en-IN')}`;
+        }
+
+        function exportHouseReport() {
+            const house = houses.find(h => h.id === currentHouseId);
+            let csv = "Material,Qty,Unit Price,Total,Supplier\n";
+            house.products.forEach(p => {
+                csv += `${p.name},${p.qty},${p.unit_price},${p.qty*p.unit_price},${p.supplier}\n`;
+            });
+            downloadCSV(csv, house.name + "_spend.csv");
+            showToast("CSV exported (demo)");
+        }
+
+        function renderGlobalReport() {
+            let html = <div class="text-2xl mb-4">All Houses Overview</div>;
+            houses.forEach(h => {
+                const spend = h.products.reduce((a,b)=>a + b.qty*b.unit_price, 0);
+                html += `
+                    <div onclick="showHouseDetail(${h.id});navigate('houses')" 
+                         class="bg-zinc-900 rounded-3xl p-8 mb-6 cursor-pointer">
+                        <div class="flex justify-between items-center">
+                            <div class="font-medium">${h.name}</div>
+                            <div class="text-emerald-400 text-3xl">₹${spend}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('global-report-content').innerHTML = html;
+        }
+
+        function exportGlobalReport() {
+            let csv = "House,Total Spend\n";
+            houses.forEach(h => {
+                const spend = h.products.reduce((a,b)=>a + b.qty*b.unit_price, 0);
+                csv += `${h.name},${spend}\n`;
+            });
+            downloadCSV(csv, "all_projects_report.csv");
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        }
+
+        // ====================== ADMIN ======================
+        function renderAdminPanel() {
+            if (currentUser.role !== "Admin") return;
+            const container = document.getElementById('admin-users-list');
+            container.innerHTML = `
+                <div class="bg-zinc-800 rounded-3xl p-6">
+                    <div class="flex justify-between text-sm">
+                        <div>Jaya Kumar</div>
+                        <div class="text-emerald-400">Admin</div>
+                    </div>
+                </div>
+                <div class="text-xs text-zinc-400 mt-8">Audit log would appear here in full version</div>
+            `;
+        }
+
+        // ====================== DELETE CONFIRM ======================
+        function executeDeleteAction() {
+            const house = houses.find(h => h.id === currentHouseId);
+            
+            if (deletePending.type === 'house') {
+                houses = houses.filter(h => h.id !== deletePending.id);
+                hideConfirmModal();
+                backToHouses();
+                renderHouses();
+            } 
+            else if (deletePending.type === 'product') {
+                house.products = house.products.filter(p => p.id !== deletePending.id);
+                hideConfirmModal();
+                renderProducts();
+            } 
+            else if (deletePending.type === 'worker') {
+                house.workers = house.workers.filter(w => w.id !== deletePending.id);
+                hideConfirmModal();
+                renderWorkers();
+            }
+            saveToLocal();
+            showToast("Item deleted");
+        }
+
+        function hideConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // ====================== UTILS ======================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        function toggleOfflineMode() {
+            isOffline = !isOffline;
+            const ind = document.getElementById('offline-indicator');
+            if (isOffline) ind.classList.remove('hidden');
+            else ind.classList.add('hidden');
+            showToast(isOffline ? "Offline mode enabled" : "Back online");
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-houses').textContent = houses.length;
+            let totalSpendAll = 0;
+            houses.forEach(h => {
+                totalSpendAll += h.products.reduce((s,p)=>s + p.qty*p.unit_price,0);
+            });
+            document.getElementById('stat-spend').textContent = `₹${totalSpendAll.toLocaleString('en-IN')}`;
+            
+            // recent houses
+            const rec = document.getElementById('recent-houses');
+            rec.innerHTML = '';
+            houses.slice(0,3).forEach(h => {
+                const el = document.createElement('div');
+                el.className = "bg-zinc-900 rounded-3xl p-6 cursor-pointer";
+                el.onclick = () => showHouseDetail(h.id);
+                el.innerHTML = <div class="font-medium">${h.name}</div>;
+                rec.appendChild(el);
+            });
+        }
+
+        function renderAll() {
+            renderHouses();
+            renderDashboard();
+            renderAdminPanel();
+        }
+
+        // Keyboard support for modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "Escape") {
+                const modals = document.querySelectorAll('#confirm-modal, #add-house-modal, #add-product-modal, #add-worker-modal');
+                for (let m of modals) {
+                    if (!m.classList.contains('hidden')) {
+                        m.classList.add('hidden');
+                        return;
+                    }
+                }
+            }
+        });
+
+        // Initialize app
+        window.onload = function() {
+            initTailwind();
+            seedData();
+            // Auto-login for demo (remove in real app)
+            setTimeout(() => {
+                currentUser = { name: "Jaya Kumar", email: "admin@buildtrack.in", role: "Admin" };
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                renderAll();
+                navigate('dashboard');
+                showToast("Demo loaded • Fully responsive & offline ready");
+            }, 400);
+        };
+    </script>
+</body>
+</html>
